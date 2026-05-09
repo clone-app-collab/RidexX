@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>RideX — Sargodha</title>
+<style>
+/* ===== RESET ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#000}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#f0f0f0;-webkit-font-smoothing:antialiased}
+input,button,select{font-family:inherit}
+
+/* ===== VARIABLES ===== */
+:root{
+  --y:#F5C518;--yd:#c9a014;
+  --blk:#0a0a0a;--dk:#141414;--card:#1e1e1e;--card2:#252525;
+  --bdr:rgba(255,255,255,0.09);
+  --g:#22c55e;--r:#ef4444;--mu:#666;--mu2:#999;--wh:#f0f0f0;
+  --rad:13px;--rads:9px
+}
+
+/* ===== APP SHELL ===== */
+#app{
+  position:fixed;inset:0;
+  background:var(--blk);
+  display:flex;flex-direction:column;
+  max-width:480px;margin:0 auto;
+  overflow:hidden
+}
+
+/* ===== SCREENS ===== */
+.scr{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  background:var(--blk);
+  transform:translateX(105%);
+  transition:transform .28s cubic-bezier(.4,0,.2,1);
+  overflow:hidden
+}
+.scr.act{transform:translateX(0)}
+
+/* ===== SCROLL PANE — key mobile fix ===== */
+.sp{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain
+}
+.sp::-webkit-scrollbar{display:none}
+
+/* ===== TOPBAR ===== */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;background:var(--dk);
+  border-bottom:1px solid var(--bdr);flex-shrink:0;z-index:5;
+  padding-top:max(12px,env(safe-area-inset-top))
+}
+.logo{font-size:21px;font-weight:900;color:var(--y);letter-spacing:-.5px}
+.logo small{font-size:11px;color:var(--mu2);font-weight:400;margin-left:3px}
+.tr{display:flex;align-items:center;gap:9px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--y);color:#000;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.av.d{background:#2a2a2a;color:var(--y)}
+.uname{font-size:13px;font-weight:600}
+.so-btn{background:none;border:1px solid var(--bdr);color:var(--mu2);font-size:11px;padding:5px 9px;border-radius:20px;cursor:pointer}
+
+/* ===== BOTTOM NAV ===== */
+.bnav{
+  display:flex;flex-shrink:0;
+  background:var(--dk);border-top:1px solid var(--bdr);
+  padding-bottom:max(6px,env(safe-area-inset-bottom))
+}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;padding:9px 4px 5px;cursor:pointer;gap:2px}
+.ni .ic{font-size:21px;line-height:1;color:var(--mu)}
+.ni span{font-size:10px;font-weight:600;color:var(--mu)}
+.ni.on .ic,.ni.on span{color:var(--y)}
+
+/* ===== BUTTONS ===== */
+.btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:14px 18px;border-radius:var(--rad);border:none;font-size:15px;font-weight:700;cursor:pointer;width:100%;transition:opacity .15s,transform .1s;touch-action:manipulation}
+.btn:active{opacity:.82;transform:scale(.97)}
+.btn-y{background:var(--y);color:#000}
+.btn-ol{background:transparent;color:var(--y);border:1.5px solid var(--y)}
+.btn-r{background:rgba(239,68,68,.12);color:var(--r);border:1.5px solid rgba(239,68,68,.35);flex:1}
+.btn-g{background:var(--y);color:#000;border:none;flex:1}
+
+/* ===== FORM ===== */
+.fg{margin-bottom:12px}
+.fg label{display:block;font-size:11px;font-weight:700;color:var(--mu2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.fg input{width:100%;padding:13px 14px;background:var(--card);border:1.5px solid var(--bdr);border-radius:var(--rad);color:var(--wh);font-size:16px;outline:none;transition:border .2s;-webkit-appearance:none}
+.fg input:focus{border-color:var(--y)}
+.fg input::placeholder{color:var(--mu)}
+
+/* ===== TOAST ===== */
+#tb{position:fixed;top:55px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:7px;align-items:center;width:92%;pointer-events:none}
+.ti{background:#2a2a2a;color:var(--wh);padding:10px 16px;border-radius:22px;font-size:13px;font-weight:600;border-left:3px solid var(--y);box-shadow:0 4px 20px rgba(0,0,0,.5);animation:tIn .28s ease,tOut .3s ease 2.2s forwards}
+@keyframes tIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tOut{from{opacity:1}to{opacity:0}}
+
+/* ===== CARD ===== */
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--rad);padding:13px}
+
+/* ===== MAP ===== */
+.map-wrap{position:relative;overflow:hidden;background:#0d1b1e;flex-shrink:0}
+.map-wrap svg{width:100%;height:100%;display:block}
+.mc{position:absolute;font-size:19px;line-height:1;pointer-events:none}
+.mp{position:absolute;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.pd{width:12px;height:12px;border-radius:50%;border:2.5px solid #fff}
+.pl{font-size:10px;font-weight:700;margin-top:2px;white-space:nowrap;background:rgba(0,0,0,.85);padding:2px 6px;border-radius:4px}
+.pulse{position:absolute;border-radius:50%;animation:pls 2s ease-out infinite}
+@keyframes pls{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.2);opacity:0}}
+.meta{position:absolute;bottom:9px;right:11px;background:var(--y);color:#000;font-size:11px;font-weight:800;padding:4px 12px;border-radius:20px}
+@keyframes c1{0%{left:20px;top:76px}40%{left:135px;top:52px}80%{left:235px;top:67px}100%{left:20px;top:76px}}
+@keyframes c2{0%{left:275px;top:96px}50%{left:175px;top:145px}100%{left:275px;top:96px}}
+@keyframes c3{0%{left:58px;top:136px}60%{left:255px;top:116px}100%{left:58px;top:136px}}
+.mc1{animation:c1 5s linear infinite}
+.mc2{animation:c2 7s linear infinite}
+.mc3{animation:c3 9s linear infinite;font-size:16px}
+
+/* ===== SECTION LABEL ===== */
+.slbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--mu2);margin-bottom:9px}
+
+/* ===== LOC ROW ===== */
+.lrow{display:flex;align-items:center;gap:11px;background:var(--card);border:1.5px solid var(--bdr);border-radius:var(--rad);padding:13px 14px;margin-bottom:9px;cursor:pointer;min-height:52px;transition:border .2s}
+.lrow:active{border-color:var(--y)}
+.ldot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.ldot.g{background:var(--g)}
+.ldot.r{background:var(--r)}
+.lval{font-size:14px;flex:1;color:var(--wh)}
+.lval.ph{color:var(--mu)}
+.lchg{font-size:11px;color:var(--y);font-weight:700;flex-shrink:0}
+
+/* ===== VEHICLE GRID ===== */
+.vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.vc{background:var(--card);border:2px solid var(--bdr);border-radius:var(--rad);padding:11px 5px;text-align:center;cursor:pointer;transition:all .2s;touch-action:manipulation}
+.vc.on{border-color:var(--y);background:rgba(245,197,24,.07)}
+.vi{font-size:24px;margin-bottom:4px}
+.vn{font-size:12px;font-weight:700;color:var(--mu2)}
+.vc.on .vn{color:var(--wh)}
+.vp{font-size:12px;color:var(--y);font-weight:800;margin-top:2px}
+.ve{font-size:10px;color:var(--mu);margin-top:1px}
+
+/* ===== FARE BOX ===== */
+.fbox{background:var(--card2);border:1px solid var(--bdr);border-radius:var(--rad);padding:13px;margin:10px 0}
+.fr{display:flex;justify-content:space-between;font-size:13px;color:var(--mu2);padding:3px 0}
+.fhr{height:1px;background:var(--bdr);margin:8px 0}
+.ftot{display:flex;justify-content:space-between;font-size:17px;font-weight:800}
+.ftot span:last-child{color:var(--y)}
+
+/* ===== LOC PICKER ===== */
+.lp{position:absolute;inset:0;background:var(--blk);z-index:50;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.lp.show{transform:translateY(0)}
+.lph{display:flex;align-items:center;gap:11px;padding:14px 15px 11px;padding-top:max(14px,env(safe-area-inset-top));border-bottom:1px solid var(--bdr);flex-shrink:0}
+.lph h3{flex:1;font-size:16px;font-weight:700}
+.lpc{background:none;border:none;color:var(--mu2);font-size:22px;cursor:pointer;line-height:1;padding:3px}
+.lsrch{display:block;width:calc(100% - 28px);margin:11px 14px;padding:12px 14px;background:var(--card);border:1.5px solid var(--bdr);border-radius:var(--rad);color:var(--wh);font-size:16px;outline:none;flex-shrink:0}
+.lsrch:focus{border-color:var(--y)}
+.llist{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.litem{display:flex;align-items:center;gap:13px;padding:13px 15px;border-bottom:1px solid var(--bdr);cursor:pointer}
+.litem:active{background:var(--card)}
+.lic{font-size:19px;width:24px;text-align:center;flex-shrink:0}
+.lname{font-size:14px;font-weight:600}
+.larea{font-size:11px;color:var(--mu2);margin-top:1px}
+.ldist{font-size:12px;color:var(--y);font-weight:700;margin-left:auto;flex-shrink:0}
+
+/* ===== SEARCH OVERLAY ===== */
+.sov{position:absolute;inset:0;background:var(--blk);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:40;padding:28px}
+.sov.show{display:flex}
+.sring{width:68px;height:68px;border:4px solid var(--bdr);border-top:4px solid var(--y);border-radius:50%;animation:spin 1s linear infinite;margin-bottom:26px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sov h2{font-size:21px;font-weight:800;text-align:center;margin-bottom:9px}
+.sov p{font-size:14px;color:var(--mu2);text-align:center}
+
+/* ===== PROGRESS ===== */
+.ptrack{height:5px;background:var(--bdr);border-radius:3px;overflow:hidden;margin:10px 0}
+.pfill{height:100%;background:var(--y);border-radius:3px;transition:width 1.2s ease}
+
+/* ===== ROUTE MINI ===== */
+.rmini{background:var(--dk);border-radius:var(--rads);padding:11px 12px}
+.rrow{display:flex;align-items:flex-start;gap:9px;padding:3px 0}
+.rdot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.rtxt{font-size:13px;color:var(--mu2);line-height:1.4}
+.rconn{width:2px;height:11px;background:var(--bdr);margin-left:3px}
+
+/* ===== CONTACT BTNS ===== */
+.cbrow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.cbtn{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border-radius:var(--rads);font-size:13px;font-weight:700;border:1px solid var(--bdr);background:var(--dk);color:var(--mu2);cursor:pointer}
+.cbtn:active{border-color:var(--y);color:var(--y)}
+
+/* ===== HISTORY ===== */
+.hcard{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--bdr);border-radius:var(--rad);padding:12px;margin-bottom:8px}
+.hico{width:44px;height:44px;border-radius:var(--rads);background:var(--dk);display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0}
+.hinfo{flex:1;min-width:0}
+.hinfo h4{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hinfo p{font-size:11px;color:var(--mu2);margin-top:2px}
+.hfare{font-size:15px;font-weight:800;color:var(--y);flex-shrink:0}
+
+/* ===== PROFILE ===== */
+.phd{padding:22px 15px;text-align:center;border-bottom:1px solid var(--bdr)}
+.pav{width:70px;height:70px;border-radius:50%;background:var(--y);color:#000;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 11px}
+.pnm{font-size:19px;font-weight:800}
+.pem{font-size:13px;color:var(--mu2);margin-top:3px}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--bdr);border-bottom:1px solid var(--bdr)}
+.psbox{padding:13px 6px;text-align:center;border-right:1px solid var(--bdr)}
+.psbox:last-child{border-right:none}
+.psv{font-size:19px;font-weight:800;color:var(--y)}
+.psl{font-size:10px;color:var(--mu2);margin-top:2px}
+.mitem{display:flex;align-items:center;gap:13px;padding:14px 16px;border-bottom:1px solid var(--bdr);cursor:pointer}
+.mitem:active{background:var(--card)}
+.mico{font-size:19px;width:22px;text-align:center}
+.mlbl{flex:1;font-size:14px;font-weight:600}
+.marr{color:var(--mu);font-size:17px}
+
+/* ===== RATING ===== */
+.rov{position:absolute;inset:0;background:rgba(0,0,0,.88);z-index:60;display:none;align-items:flex-end}
+.rov.show{display:flex}
+.rsheet{width:100%;background:var(--dk);border-radius:20px 20px 0 0;padding:26px 20px;padding-bottom:max(26px,env(safe-area-inset-bottom));text-align:center}
+.rsheet h2{margin-bottom:7px;font-size:21px}
+.rsheet p{font-size:14px;color:var(--mu2);margin-bottom:20px}
+.srow{display:flex;justify-content:center;gap:9px;margin-bottom:20px}
+.sbtn{font-size:36px;background:none;border:none;cursor:pointer;line-height:1;transition:transform .15s}
+.sbtn:active{transform:scale(1.25)}
+.sbtn.off{filter:grayscale(1) opacity(.35)}
+
+/* ===== DRIVER STATUS BAR ===== */
+.dsbar{display:flex;align-items:center;justify-content:space-between;padding:11px 15px;background:var(--dk);border-bottom:1px solid var(--bdr);flex-shrink:0}
+.orow{display:flex;align-items:center;gap:8px}
+.sdot{width:10px;height:10px;border-radius:50%}
+.sdot.on{background:var(--g);box-shadow:0 0 8px var(--g);animation:glow 2s infinite}
+.sdot.off{background:var(--mu)}
+@keyframes glow{0%,100%{box-shadow:0 0 4px var(--g)}50%{box-shadow:0 0 12px var(--g)}}
+.olbl{font-size:14px;font-weight:700}
+.togbtn{padding:8px 18px;border-radius:22px;font-size:13px;font-weight:800;border:none;cursor:pointer;transition:all .2s}
+.togbtn.on{background:rgba(34,197,94,.15);color:var(--g);border:1.5px solid var(--g)}
+.togbtn.off{background:rgba(120,120,120,.12);color:var(--mu2);border:1.5px solid var(--bdr)}
+
+/* ===== DRIVER STATS ===== */
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:11px 13px}
+.sbox{background:var(--card);border-radius:var(--rad);padding:11px 7px;text-align:center}
+.sv{font-size:16px;font-weight:800;color:var(--y)}
+.sl{font-size:10px;color:var(--mu2);margin-top:2px}
+
+/* ===== REQUEST SHEET ===== */
+.rqsheet{position:absolute;bottom:0;left:0;right:0;background:var(--dk);border-radius:20px 20px 0 0;border-top:1px solid var(--bdr);padding:0 16px;padding-bottom:max(18px,env(safe-area-inset-bottom));z-index:30;transform:translateY(105%);transition:transform .32s cubic-bezier(.4,0,.2,1);max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.rqsheet.show{transform:translateY(0)}
+.shdl{width:40px;height:4px;background:var(--bdr);border-radius:2px;margin:13px auto 16px}
+.rhd{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+.rhd .av{width:48px;height:48px;font-size:17px}
+.rhi{flex:1}
+.rhi h3{font-size:16px;font-weight:700}
+.rhi p{font-size:12px;color:var(--mu2);margin-top:1px}
+.rdbox{margin-left:auto;text-align:right}
+.rdbox .dn{font-size:17px;font-weight:800}
+.rdbox .dl{font-size:11px;color:var(--mu2)}
+.tcard{background:var(--card);border-radius:var(--rad);padding:12px;margin-bottom:11px}
+.tline{display:flex;align-items:flex-start;gap:9px;padding:3px 0}
+.tdot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.ttxt{font-size:13px;color:var(--mu2);line-height:1.4}
+.ttxt small{font-size:11px;color:var(--mu);display:block;margin-top:1px}
+.tconn{width:2px;height:11px;background:var(--bdr);margin-left:3px}
+.fcallout{display:flex;justify-content:space-between;align-items:center;background:rgba(245,197,24,.07);border:1px solid rgba(245,197,24,.2);border-radius:var(--rad);padding:12px 13px;margin-bottom:13px}
+.fclbl{font-size:11px;color:var(--mu2);margin-bottom:2px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.fcsub{font-size:11px;color:var(--mu)}
+.fcamt{font-size:28px;font-weight:900;color:var(--y)}
+.tbar{text-align:center;font-size:13px;color:var(--mu2);margin-bottom:13px}
+.tbar span{color:var(--y);font-weight:800;font-size:16px}
+.actbtns{display:flex;gap:11px}
+
+/* ===== BADGE ===== */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.bg{background:rgba(34,197,94,.15);color:var(--g)}
+.by{background:rgba(245,197,24,.15);color:var(--y)}
+
+/* ===== DIVIDER ===== */
+.hr{height:1px;background:var(--bdr);margin:11px 0}
+.pb{padding-bottom:14px}
+
+/* ===== SPLASH ===== */
+#scr-splash{align-items:center;justify-content:center;background:linear-gradient(160deg,#111100,#0a0a0a)}
+
+/* ===== AUTH ===== */
+.ahero{background:linear-gradient(160deg,#1a1500,#0a0a0a);padding:26px 20px 20px;flex-shrink:0;padding-top:max(26px,env(safe-area-inset-top))}
+.ahero h1{font-size:36px;font-weight:900;color:var(--y);letter-spacing:-1.5px}
+.ahero p{font-size:14px;color:var(--mu2);margin-top:4px}
+.tabrow{display:flex;background:var(--card);border-radius:var(--rad);overflow:hidden;border:1px solid var(--bdr);margin-bottom:18px}
+.tbtn{flex:1;padding:10px;font-size:14px;font-weight:700;background:transparent;color:var(--mu);border:none;cursor:pointer}
+.tbtn.on{background:var(--y);color:#000;border-radius:11px;margin:3px}
+.rcard{flex:1;padding:14px 9px;border:2px solid var(--bdr);border-radius:var(--rad);text-align:center;cursor:pointer;background:var(--card);transition:all .2s}
+.rcard.on{border-color:var(--y);background:rgba(245,197,24,.07)}
+.re{font-size:26px;display:block;margin-bottom:5px}
+.rn{font-size:13px;font-weight:700;color:var(--mu2)}
+.rcard.on .rn{color:var(--y)}
+.aswitch{text-align:center;font-size:14px;color:var(--mu2);margin-top:14px}
+.aswitch a{color:var(--y);cursor:pointer;font-weight:700}
+</style>
+</head>
+<body>
+<div id="tb"></div>
+<div id="app">
+
+<!-- ══════════════════════════════════════════
+     SPLASH
+══════════════════════════════════════════ -->
+<div class="scr act" id="scr-splash">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:36px 24px;gap:0">
+    <div style="font-size:68px;animation:pls 3s ease-in-out infinite;margin-bottom:8px">🚕</div>
+    <div style="font-size:58px;font-weight:900;color:var(--y);letter-spacing:-3px">RideX</div>
+    <div style="font-size:15px;color:var(--mu2);margin-top:6px;margin-bottom:36px">Sargodha's Ride Companion</div>
+    <button class="btn btn-y" style="max-width:280px" onclick="G('scr-auth')">🚀 Get Started</button>
+    <div style="font-size:12px;color:var(--mu);margin-top:20px;text-align:center">University Road • Satellite Town • Civil Lines<br>PAF Base • Sargodha University • &amp; more</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     AUTH — Login / Signup
+══════════════════════════════════════════ -->
+<div class="scr" id="scr-auth">
+  <div class="ahero">
+    <h1>RideX</h1>
+    <p>Your ride in Sargodha, instantly.</p>
+  </div>
+  <div class="sp" style="padding:18px">
+    <div class="tabrow">
+      <button class="tbtn on" id="tl" onclick="aTab('l')">Sign In</button>
+      <button class="tbtn" id="ts" onclick="aTab('s')">Sign Up</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="fl">
+      <div class="fg"><label>Email</label><input type="email" id="le" placeholder="you@example.com" value="ahmed@ridex.com" autocomplete="email"></div>
+      <div class="fg"><label>Password</label><input type="password" id="lp" placeholder="••••••••" value="pass123" autocomplete="current-password"></div>
+      <div class="fg" style="margin-bottom:16px">
+        <label>Sign in as</label>
+        <div style="display:flex;gap:9px">
+          <div class="rcard on" id="lr1" onclick="setR('r')"><span class="re">🧍</span><span class="rn">Rider</span></div>
+          <div class="rcard" id="lr2" onclick="setR('d')"><span class="re">🚗</span><span class="rn">Driver</span></div>
+        </div>
+      </div>
+      <button class="btn btn-y" onclick="doLogin()">Sign In →</button>
+      <div class="aswitch">New here? <a onclick="aTab('s')">Create account</a></div>
+      <div style="margin-top:14px;padding:11px;background:var(--card);border-radius:var(--rads);border:1px solid var(--bdr)">
+        <div style="font-size:11px;color:var(--mu2);font-weight:700;margin-bottom:5px">DEMO CREDENTIALS</div>
+        <div style="font-size:12px;color:var(--mu2)">Email: <span style="color:var(--y)">ahmed@ridex.com</span> &nbsp; Pass: <span style="color:var(--y)">pass123</span></div>
+        <div style="font-size:12px;color:var(--mu2);margin-top:3px">Select <span style="color:var(--y)">Rider</span> or <span style="color:var(--y)">Driver</span> role above</div>
+      </div>
+      <div style="height:20px"></div>
+    </div>
+
+    <!-- SIGNUP — no confirm password so form fits on screen -->
+    <div id="fs" style="display:none">
+      <div class="fg"><label>Full Name</label><input type="text" id="sn" placeholder="Ahmad Khan" autocomplete="name"></div>
+      <div class="fg"><label>Email</label><input type="email" id="se" placeholder="you@example.com" autocomplete="email"></div>
+      <div class="fg"><label>Phone Number</label><input type="tel" id="sp" placeholder="+92 300 0000000" autocomplete="tel"></div>
+      <div class="fg"><label>Password</label><input type="password" id="sw" placeholder="Minimum 6 characters" autocomplete="new-password"></div>
+      <div class="fg" style="margin-bottom:16px">
+        <label>Register as</label>
+        <div style="display:flex;gap:9px">
+          <div class="rcard on" id="sr1" onclick="setSR('r')"><span class="re">🧍</span><span class="rn">Rider</span></div>
+          <div class="rcard" id="sr2" onclick="setSR('d')"><span class="re">🚗</span><span class="rn">Driver</span></div>
+        </div>
+      </div>
+      <button class="btn btn-y" onclick="doSignup()">Create Account →</button>
+      <div class="aswitch">Have account? <a onclick="aTab('l')">Sign in</a></div>
+      <div style="height:20px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     RIDER APP
+══════════════════════════════════════════ -->
+<div class="scr" id="scr-rider">
+  <div class="topbar">
+    <div class="logo">RideX</div>
+    <div class="tr">
+      <div class="av" id="rav">AK</div>
+      <div class="uname" id="rnm">Ahmed</div>
+      <button class="so-btn" onclick="logout()">Sign out</button>
+    </div>
+  </div>
+
+  <!-- SUB: BOOKING HOME -->
+  <div id="rsh" style="display:flex;flex-direction:column;flex:1;overflow:hidden;position:relative">
+    <!-- Map -->
+    <div class="map-wrap" style="height:185px">
+      <svg viewBox="0 0 390 185" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="390" height="185" fill="#0d1b1e"/>
+        <line x1="0" y1="46" x2="390" y2="46" stroke="#0f1e22" stroke-width=".8"/>
+        <line x1="0" y1="92" x2="390" y2="92" stroke="#0f1e22" stroke-width=".8"/>
+        <line x1="0" y1="138" x2="390" y2="138" stroke="#0f1e22" stroke-width=".8"/>
+        <line x1="78" y1="0" x2="78" y2="185" stroke="#0f1e22" stroke-width=".8"/>
+        <line x1="156" y1="0" x2="156" y2="185" stroke="#0f1e22" stroke-width=".8"/>
+        <line x1="234" y1="0" x2="234" y2="185" stroke="#0f1e22" stroke-width=".8"/>
+        <line x1="312" y1="0" x2="312" y2="185" stroke="#0f1e22" stroke-width=".8"/>
+        <line x1="0" y1="74" x2="390" y2="74" stroke="#1e3545" stroke-width="13"/>
+        <line x1="0" y1="125" x2="390" y2="125" stroke="#1a2e35" stroke-width="7"/>
+        <line x1="154" y1="0" x2="154" y2="185" stroke="#1a2e35" stroke-width="8"/>
+        <line x1="278" y1="0" x2="278" y2="185" stroke="#1a2e35" stroke-width="5"/>
+        <polyline id="rRoute" points="86,138 154,125 154,74 258,74" stroke="#F5C518" stroke-width="2.5" stroke-dasharray="7,4" fill="none" opacity="0"/>
+      </svg>
+      <div class="mc mc1" style="position:absolute">🚕</div>
+      <div class="mc mc2" style="position:absolute">🚗</div>
+      <div class="mc mc3" style="position:absolute">🛵</div>
+      <div class="mp" style="left:79px;top:126px">
+        <div style="position:relative;width:12px;height:12px">
+          <div class="pulse" style="width:26px;height:26px;background:rgba(34,197,94,.25);top:-7px;left:-7px"></div>
+          <div class="pd" style="background:var(--g);position:relative;z-index:1"></div>
+        </div>
+        <div class="pl" style="color:var(--g)">You</div>
+      </div>
+      <div class="mp" id="dpin" style="left:251px;top:62px;display:none">
+        <div class="pd" style="background:var(--r)"></div>
+        <div class="pl" id="dpinlbl" style="color:var(--r)">Dest</div>
+      </div>
+      <div class="meta" id="heta">Ready to ride</div>
+    </div>
+
+    <!-- Scrollable booking panel -->
+    <div class="sp" style="padding:14px">
+      <div class="slbl">📍 Where to?</div>
+      <div class="lrow" onclick="openPicker('pu')">
+        <div class="ldot g"></div>
+        <div class="lval" id="vpickup">University Road, Sargodha</div>
+        <div class="lchg">Change</div>
+      </div>
+      <div class="lrow" onclick="openPicker('dst')">
+        <div class="ldot r"></div>
+        <div class="lval ph" id="vdest">Where are you going?</div>
+        <div class="lchg" id="dstchg" style="display:none">Change</div>
+      </div>
+
+      <!-- Vehicle + fare — shows after dest picked -->
+      <div id="secV" style="display:none">
+        <div class="hr"></div>
+        <div class="slbl">🚗 Choose Your Ride</div>
+        <div class="vgrid">
+          <div class="vc on" id="veco" onclick="pickV('eco')">
+            <div class="vi">🛵</div><div class="vn">Economy</div>
+            <div class="vp" id="peco">Rs --</div><div class="ve">~6 min</div>
+          </div>
+          <div class="vc" id="vstd" onclick="pickV('std')">
+            <div class="vi">🚗</div><div class="vn">Standard</div>
+            <div class="vp" id="pstd">Rs --</div><div class="ve">~4 min</div>
+          </div>
+          <div class="vc" id="vprm" onclick="pickV('prm')">
+            <div class="vi">🚙</div><div class="vn">Premium</div>
+            <div class="vp" id="pprm">Rs --</div><div class="ve">~2 min</div>
+          </div>
+        </div>
+        <div class="fbox">
+          <div class="fr"><span>Base fare</span><span id="fbbase">Rs --</span></div>
+          <div class="fr"><span id="fbdlbl">Distance (-- km)</span><span id="fbdist">Rs --</span></div>
+          <div class="fr"><span id="fbtlbl">Time (-- min)</span><span id="fbtime">Rs --</span></div>
+          <div class="fhr"></div>
+          <div class="ftot"><span>Total Fare</span><span id="fbtot">Rs --</span></div>
+        </div>
+        <button class="btn btn-y" onclick="reqRide()">🚕 Request Ride</button>
+        <div class="pb"></div>
+      </div>
+
+      <!-- Placeholder -->
+      <div id="secN">
+        <div style="text-align:center;padding:20px 0 16px">
+          <div style="font-size:44px;margin-bottom:10px">🗺️</div>
+          <div style="font-size:14px;color:var(--mu2)">Tap above to pick your destination<br>in Sargodha</div>
+        </div>
+        <div class="slbl">Popular in Sargodha</div>
+        <div class="lrow" onclick="qDest(0)"><div class="ldot r"></div><div class="lval">Satellite Town</div><div class="lchg">2.1 km</div></div>
+        <div class="lrow" onclick="qDest(1)"><div class="ldot r"></div><div class="lval">Civil Lines</div><div class="lchg">4.2 km</div></div>
+        <div class="lrow" onclick="qDest(2)"><div class="ldot r"></div><div class="lval">Sargodha University</div><div class="lchg">4.5 km</div></div>
+        <div class="lrow" onclick="qDest(3)"><div class="ldot r"></div><div class="lval">PAF Base Sargodha</div><div class="lchg">7.8 km</div></div>
+        <div class="pb"></div>
+      </div>
+    </div>
+
+    <!-- Location picker overlay -->
+    <div class="lp" id="locpicker">
+      <div class="lph">
+        <span style="font-size:20px">📍</span>
+        <h3 id="lptitle">Set Destination</h3>
+        <button class="lpc" onclick="closePicker()">✕</button>
+      </div>
+      <input class="lsrch" type="text" id="lsrch" placeholder="Search location in Sargodha..." oninput="filterL(this.value)">
+      <div class="llist" id="llist"></div>
+    </div>
+
+    <!-- Searching overlay -->
+    <div class="sov" id="sov">
+      <div class="sring" id="sring"></div>
+      <h2 id="sovt">Finding your driver</h2>
+      <p id="sovs">Searching nearby drivers in Sargodha...</p>
+      <button class="btn btn-ol" style="max-width:210px;margin-top:26px" onclick="cancelReq()">Cancel</button>
+    </div>
+  </div><!-- /rsh -->
+
+  <!-- SUB: ACTIVE RIDE -->
+  <div id="rsa" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+    <div class="map-wrap" style="height:180px">
+      <svg viewBox="0 0 390 180" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="390" height="180" fill="#0d1b1e"/>
+        <line x1="0" y1="70" x2="390" y2="70" stroke="#1e3545" stroke-width="13"/>
+        <line x1="0" y1="122" x2="390" y2="122" stroke="#1a2e35" stroke-width="7"/>
+        <line x1="154" y1="0" x2="154" y2="180" stroke="#1a2e35" stroke-width="8"/>
+        <line x1="278" y1="0" x2="278" y2="180" stroke="#1a2e35" stroke-width="5"/>
+        <polyline points="86,135 154,122 154,70 258,70" stroke="#F5C518" stroke-width="2.5" stroke-dasharray="7,4" fill="none"/>
+      </svg>
+      <div style="position:absolute;left:78px;top:122px;font-size:21px" id="acar">🚕</div>
+      <div class="mp" style="left:249px;top:58px">
+        <div class="pd" style="background:var(--r)"></div>
+        <div class="pl" id="adpin" style="color:var(--r)">Dest</div>
+      </div>
+      <div class="meta" id="aeta">3 min away</div>
+    </div>
+    <div class="sp" style="padding:13px">
+      <div class="card" style="margin-bottom:11px">
+        <div style="display:flex;align-items:center;gap:9px">
+          <span style="font-size:24px">🚗</span>
+          <div style="flex:1">
+            <div id="ast" style="font-size:15px;font-weight:700">Driver is on the way</div>
+            <div id="ass" style="font-size:12px;color:var(--mu2)">Arriving in ~4 min</div>
+          </div>
+          <div class="badge by" id="ab">En Route</div>
+        </div>
+        <div class="ptrack"><div class="pfill" id="aprog" style="width:20%"></div></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:11px">
+          <div class="av d" id="adav">MF</div>
+          <div style="flex:1">
+            <div style="font-size:15px;font-weight:700" id="adnm">Muhammad Farhan</div>
+            <div style="font-size:12px;color:var(--mu2)">⭐ 4.9 · 1,243 trips</div>
+          </div>
+          <div style="font-size:17px;font-weight:900;color:var(--y)">Rs <span id="afar">--</span></div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px">
+          <div style="background:var(--dk);padding:4px 11px;border-radius:20px;font-size:12px;color:var(--mu2)">🚗 Suzuki Mehran</div>
+          <div style="background:var(--dk);padding:4px 11px;border-radius:20px;font-size:12px;color:var(--mu2)">🔢 SGD-3214</div>
+        </div>
+        <div class="rmini">
+          <div class="rrow"><div class="rdot" style="background:var(--g)"></div><div class="rtxt" id="afrom">University Road</div></div>
+          <div class="rconn"></div>
+          <div class="rrow"><div class="rdot" style="background:var(--r)"></div><div class="rtxt" id="ato">Satellite Town</div></div>
+        </div>
+        <div class="cbrow">
+          <button class="cbtn" onclick="toast('📞 Calling driver...')">📞 Call Driver</button>
+          <button class="cbtn" onclick="toast('💬 Opening chat...')">💬 Message</button>
+        </div>
+      </div>
+      <button class="btn btn-ol" style="margin-top:11px" onclick="completeRide()">✅ Mark as Complete</button>
+      <div class="pb"></div>
+    </div>
+  </div>
+
+  <!-- SUB: HISTORY -->
+  <div id="rshist" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+    <div class="sp" style="padding:13px">
+      <div class="slbl" style="margin-bottom:12px">Your Ride History</div>
+      <div id="rhistl"></div>
+      <div class="pb"></div>
+    </div>
+  </div>
+
+  <!-- SUB: PROFILE -->
+  <div id="rsprof" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+    <div class="sp" style="padding:0">
+      <div class="phd">
+        <div class="pav" id="rpav">AK</div>
+        <div class="pnm" id="rpnm">Ahmed Khan</div>
+        <div class="pem" id="rpem">ahmed@ridex.com</div>
+      </div>
+      <div class="pstats">
+        <div class="psbox"><div class="psv" id="rpt">4</div><div class="psl">Trips</div></div>
+        <div class="psbox"><div class="psv">⭐ 4.7</div><div class="psl">Rating</div></div>
+        <div class="psbox"><div class="psv" id="rps">Rs 1.1k</div><div class="psl">Spent</div></div>
+      </div>
+      <div class="mitem" onclick="toast('💳 Payment methods')"><span class="mico">💳</span><span class="mlbl">Payment Methods</span><span class="marr">›</span></div>
+      <div class="mitem" onclick="toast('📌 Saved places')"><span class="mico">📌</span><span class="mlbl">Saved Places</span><span class="marr">›</span></div>
+      <div class="mitem" onclick="toast('🔔 Notifications')"><span class="mico">🔔</span><span class="mlbl">Notifications</span><span class="marr">›</span></div>
+      <div class="mitem" onclick="toast('❓ Help & Support')"><span class="mico">❓</span><span class="mlbl">Help & Support</span><span class="marr">›</span></div>
+      <div class="mitem" onclick="logout()"><span class="mico" style="color:var(--r)">🚪</span><span class="mlbl" style="color:var(--r)">Sign Out</span><span class="marr">›</span></div>
+      <div class="pb"></div>
+    </div>
+  </div>
+
+  <div class="bnav" id="rnav">
+    <div class="ni on" id="rnh" onclick="rTab('h',this)"><div class="ic">🏠</div><span>Home</span></div>
+    <div class="ni" id="rnhi" onclick="rTab('hi',this)"><div class="ic">🕐</div><span>History</span></div>
+    <div class="ni" id="rnp" onclick="rTab('p',this)"><div class="ic">👤</div><span>Profile</span></div>
+  </div>
+
+  <!-- Rating overlay -->
+  <div class="rov" id="ratov">
+    <div class="rsheet">
+      <h2>Rate Your Ride ⭐</h2>
+      <p id="rattxt">How was your trip with Muhammad Farhan?</p>
+      <div class="srow" id="srow">
+        <button class="sbtn" onclick="setStar(1)">⭐</button>
+        <button class="sbtn" onclick="setStar(2)">⭐</button>
+        <button class="sbtn" onclick="setStar(3)">⭐</button>
+        <button class="sbtn" onclick="setStar(4)">⭐</button>
+        <button class="sbtn off" onclick="setStar(5)">⭐</button>
+      </div>
+      <button class="btn btn-y" onclick="submitRat()">Submit Rating</button>
+    </div>
+  </div>
+</div><!-- /scr-rider -->
+
+<!-- ══════════════════════════════════════════
+     DRIVER APP
+══════════════════════════════════════════ -->
+<div class="scr" id="scr-driver">
+  <div class="topbar">
+    <div class="logo">RideX <small>Driver</small></div>
+    <div class="tr">
+      <div class="av d" id="dav">MF</div>
+      <div class="uname" id="dnm">Farhan</div>
+      <button class="so-btn" onclick="logout()">Sign out</button>
+    </div>
+  </div>
+
+  <!-- SUB: DRIVER HOME -->
+  <div id="dsh" style="display:flex;flex-direction:column;flex:1;overflow:hidden;position:relative">
+    <div class="dsbar">
+      <div class="orow">
+        <div class="sdot on" id="ddot"></div>
+        <span class="olbl" id="dlbl">Online · Sargodha</span>
+      </div>
+      <button class="togbtn on" id="dtog" onclick="toggleOnline()">Go Offline</button>
+    </div>
+
+    <div class="map-wrap" style="height:168px">
+      <svg viewBox="0 0 390 168" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="390" height="168" fill="#0d1b1e"/>
+        <line x1="0" y1="42" x2="390" y2="42" stroke="#0f1e22" stroke-width=".8"/>
+        <line x1="0" y1="84" x2="390" y2="84" stroke="#0f1e22" stroke-width=".8"/>
+        <line x1="0" y1="126" x2="390" y2="126" stroke="#0f1e22" stroke-width=".8"/>
+        <line x1="78" y1="0" x2="78" y2="168" stroke="#0f1e22" stroke-width=".8"/>
+        <line x1="156" y1="0" x2="156" y2="168" stroke="#0f1e22" stroke-width=".8"/>
+        <line x1="234" y1="0" x2="234" y2="168" stroke="#0f1e22" stroke-width=".8"/>
+        <line x1="312" y1="0" x2="312" y2="168" stroke="#0f1e22" stroke-width=".8"/>
+        <line x1="0" y1="66" x2="390" y2="66" stroke="#1e3545" stroke-width="13"/>
+        <line x1="154" y1="0" x2="154" y2="168" stroke="#1a2e35" stroke-width="8"/>
+        <line x1="0" y1="114" x2="390" y2="114" stroke="#1a2e35" stroke-width="6"/>
+        <line x1="278" y1="0" x2="278" y2="168" stroke="#1a2e35" stroke-width="5"/>
+      </svg>
+      <div style="position:absolute;left:160px;top:76px;font-size:25px">🚗</div>
+      <div class="mp" style="left:152px;top:68px">
+        <div class="pulse" style="width:34px;height:34px;background:rgba(245,197,24,.2);top:-11px;left:-11px"></div>
+      </div>
+      <div class="meta" id="dmeta">Waiting for rides...</div>
+    </div>
+
+    <div class="sgrid">
+      <div class="sbox"><div class="sv">Rs <span id="dearn">0</span></div><div class="sl">Today Earned</div></div>
+      <div class="sbox"><div class="sv" id="dtrips">0</div><div class="sl">Trips Today</div></div>
+      <div class="sbox"><div class="sv">⭐ 4.9</div><div class="sl">Rating</div></div>
+    </div>
+
+    <div class="sp" style="padding:0 13px 13px">
+      <div class="slbl" style="margin-bottom:9px">Recent Trips</div>
+      <div id="dhistl"></div>
+      <div class="pb"></div>
+    </div>
+
+    <!-- Request sheet -->
+    <div class="rqsheet" id="rqsheet">
+      <div class="shdl"></div>
+      <div class="rhd">
+        <div class="av" id="rqav">AK</div>
+        <div class="rhi">
+          <h3 id="rqnm">Ahmed Khan</h3>
+          <p>⭐ 4.7 · Regular rider</p>
+        </div>
+        <div class="rdbox">
+          <div class="dn" id="rqdist">0.8 km</div>
+          <div class="dl">from you</div>
+        </div>
+      </div>
+      <div class="tcard">
+        <div class="tline">
+          <div class="tdot" style="background:var(--g)"></div>
+          <div class="ttxt"><span id="rqpu">University Road</span><small>Pickup point</small></div>
+        </div>
+        <div class="tconn"></div>
+        <div class="tline">
+          <div class="tdot" style="background:var(--r)"></div>
+          <div class="ttxt"><span id="rqds">Satellite Town</span><small id="rqdl">2.1 km · ~8 min</small></div>
+        </div>
+      </div>
+      <div class="fcallout">
+        <div>
+          <div class="fclbl">Estimated Fare</div>
+          <div class="fcsub" id="rqvl">Standard · 2.1 km</div>
+        </div>
+        <div class="fcamt">Rs <span id="rqfr">--</span></div>
+      </div>
+      <div class="tbar">Request expires in <span id="rqtmr">15</span>s</div>
+      <div class="actbtns">
+        <button class="btn btn-r" style="padding:14px" onclick="declineRide()">✕ Decline</button>
+        <button class="btn btn-g" style="padding:14px" onclick="acceptRide()">✓ Accept</button>
+      </div>
+      <div style="height:4px"></div>
+    </div>
+  </div><!-- /dsh -->
+
+  <!-- SUB: ACTIVE TRIP (driver) -->
+  <div id="dsa" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+    <div class="map-wrap" style="height:160px">
+      <svg viewBox="0 0 390 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="390" height="160" fill="#0d1b1e"/>
+        <line x1="0" y1="62" x2="390" y2="62" stroke="#1e3545" stroke-width="13"/>
+        <line x1="154" y1="0" x2="154" y2="160" stroke="#1a2e35" stroke-width="8"/>
+        <line x1="0" y1="112" x2="390" y2="112" stroke="#1a2e35" stroke-width="6"/>
+        <polyline points="160,94 154,112 86,112 86,138" stroke="#F5C518" stroke-width="2.5" stroke-dasharray="7,4" fill="none"/>
+      </svg>
+      <div style="position:absolute;left:151px;top:81px;font-size:21px">🚗</div>
+      <div class="mp" style="left:78px;top:126px">
+        <div class="pd" style="background:var(--g)"></div>
+        <div class="pl" style="color:var(--g)">Pickup</div>
+      </div>
+      <div class="meta" id="daeta">3 min to pickup</div>
+    </div>
+    <div class="sp" style="padding:13px">
+      <div class="card" style="margin-bottom:11px">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:9px">
+          <span style="font-size:24px">🧍</span>
+          <div style="flex:1">
+            <div id="dts" style="font-size:15px;font-weight:700">Heading to pickup</div>
+            <div id="dtsub" style="font-size:12px;color:var(--mu2)">University Road · 3 min</div>
+          </div>
+          <div class="badge bg">Active</div>
+        </div>
+        <div class="ptrack"><div class="pfill" id="dprog" style="width:25%"></div></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:11px">
+          <div class="av" id="drav">AK</div>
+          <div style="flex:1">
+            <div style="font-size:15px;font-weight:700" id="drnm">Ahmed Khan</div>
+            <div style="font-size:12px;color:var(--mu2)">⭐ 4.7 · Regular rider</div>
+          </div>
+        </div>
+        <div class="rmini">
+          <div class="rrow"><div class="rdot" style="background:var(--g)"></div><div class="rtxt" id="dtfrom">University Road, Sargodha</div></div>
+          <div class="rconn"></div>
+          <div class="rrow"><div class="rdot" style="background:var(--r)"></div><div class="rtxt" id="dtto">Satellite Town, Sargodha</div></div>
+        </div>
+        <div class="cbrow">
+          <button class="cbtn" onclick="toast('📞 Calling rider...')">📞 Call Rider</button>
+          <button class="cbtn" onclick="toast('💬 Messaging rider...')">💬 Message</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:11px;padding:11px;background:var(--dk);border-radius:10px">
+          <span style="color:var(--mu2);font-size:14px">Trip Fare</span>
+          <span style="font-size:23px;font-weight:900;color:var(--y)">Rs <span id="dtfar">--</span></span>
+        </div>
+      </div>
+      <button class="btn btn-y" style="margin-top:13px" onclick="completeTrip()">🏁 Complete Trip</button>
+      <div class="pb"></div>
+    </div>
+  </div>
+
+  <!-- SUB: DRIVER PROFILE -->
+  <div id="dsp" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+    <div class="sp" style="padding:0">
+      <div class="phd">
+        <div class="pav" style="background:#2a2a2a;color:var(--y)" id="dpav">MF</div>
+        <div class="pnm" id="dpnm">Muhammad Farhan</div>
+        <div class="pem" id="dpem">farhan@ridex.com</div>
+      </div>
+      <div class="pstats">
+        <div class="psbox"><div class="psv" id="dpt">0</div><div class="psl">Trips</div></div>
+        <div class="psbox"><div class="psv">⭐ 4.9</div><div class="psl">Rating</div></div>
+        <div class="psbox"><div class="psv" id="dpe">Rs 0</div><div class="psl">Today</div></div>
+      </div>
+      <div class="mitem" onclick="toast('🚗 Vehicle details')"><span class="mico">🚗</span><span class="mlbl">My Vehicle</span><span class="marr">›</span></div>
+      <div class="mitem" onclick="toast('🏦 Bank account')"><span class="mico">🏦</span><span class="mlbl">Bank Account</span><span class="marr">›</span></div>
+      <div class="mitem" onclick="toast('💰 Earnings history')"><span class="mico">💰</span><span class="mlbl">Earnings History</span><span class="marr">›</span></div>
+      <div class="mitem" onclick="logout()"><span class="mico" style="color:var(--r)">🚪</span><span class="mlbl" style="color:var(--r)">Sign Out</span><span class="marr">›</span></div>
+      <div class="pb"></div>
+    </div>
+  </div>
+
+  <div class="bnav" id="dnav">
+    <div class="ni on" id="dnh" onclick="dTab('h',this)"><div class="ic">🏠</div><span>Home</span></div>
+    <div class="ni" id="dnp" onclick="dTab('p',this)"><div class="ic">👤</div><span>Profile</span></div>
+  </div>
+</div><!-- /scr-driver -->
+
+</div><!-- /app -->
+<script>
+'use strict';
+
+/* ── SARGODHA LOCATIONS ─────────────────────────────────────── */
+const LOCS=[
+  {name:'Satellite Town',area:'Satellite Town, Sargodha',km:2.1,icon:'🏘️'},
+  {name:'Gulshan Colony',area:'Gulshan Colony, Sargodha',km:3.4,icon:'🏡'},
+  {name:'Civil Lines',area:'Civil Lines, Sargodha',km:4.2,icon:'🏛️'},
+  {name:'PAF Base Sargodha',area:'PAF Base, Sargodha',km:7.8,icon:'✈️'},
+  {name:'Fawara Chowk',area:'City Centre, Sargodha',km:3.0,icon:'⛲'},
+  {name:'Clock Tower',area:'Old City, Sargodha',km:3.8,icon:'🕐'},
+  {name:'Sillanwali Road',area:'Sillanwali, Sargodha',km:5.2,icon:'🛣️'},
+  {name:'Bhalwal',area:'Bhalwal, Sargodha',km:22.0,icon:'🏙️'},
+  {name:'Bhera',area:'Bhera Tehsil, Sargodha',km:35.0,icon:'🌆'},
+  {name:'Sargodha University',area:'University of Sargodha',km:4.5,icon:'🎓'},
+  {name:'Government College',area:'Govt College Sargodha',km:2.8,icon:'📚'},
+  {name:'DHQ Hospital',area:'District HQ Hospital, Sargodha',km:3.2,icon:'🏥'},
+  {name:'Railway Station',area:'Sargodha Railway Station',km:4.0,icon:'🚆'},
+  {name:'Kutchehry Road',area:'Kutchehry, Sargodha',km:3.6,icon:'⚖️'},
+  {name:'Jinnah Park',area:'Jinnah Park, Sargodha',km:2.5,icon:'🌳'},
+  {name:'Lyallpur Plaza',area:'City Mall, Sargodha',km:1.9,icon:'🛍️'},
+  {name:'Rasool Nagar',area:'Rasool Nagar, Sargodha',km:6.1,icon:'🏘️'},
+  {name:'Lahore Road',area:'Lahore Road, Sargodha',km:5.5,icon:'🛣️'},
+  {name:'Airport Road',area:'Airport Road, Sargodha',km:8.3,icon:'🛫'},
+  {name:'Khushab Road',area:'Khushab Road, Sargodha',km:9.0,icon:'🛤️'},
+];
+
+/* ── VEHICLES ───────────────────────────────────────────────── */
+const VEH={
+  eco:{name:'Economy',icon:'🛵',base:50,pkm:22,pmin:3},
+  std:{name:'Standard',icon:'🚗',base:75,pkm:38,pmin:5},
+  prm:{name:'Premium',icon:'🚙',base:110,pkm:65,pmin:8},
+};
+
+/* ── STATE ──────────────────────────────────────────────────── */
+const S={
+  lRole:'r', sRole:'r',
+  user:null,
+  dOnline:true, dState:'idle',
+  rState:'idle',
+  veh:'eco',
+  pickup:'University Road, Sargodha',
+  dest:null, destKm:0, fare:0,
+  star:4,
+  T1:null,T2:null,T3:null,T4:null,
+  rHist:[
+    {icon:'🚗',from:'University Road',to:'Satellite Town',date:'Today 2:10 PM',km:'2.1 km',type:'Standard',fare:185},
+    {icon:'🛵',from:'Gulshan Colony',to:'Fawara Chowk',date:'Yesterday 9:00 AM',km:'1.8 km',type:'Economy',fare:95},
+    {icon:'🚙',from:'Civil Lines',to:'PAF Base',date:'May 6 6:00 PM',km:'7.8 km',type:'Premium',fare:720},
+    {icon:'🚗',from:'Sillanwali Rd',to:'Clock Tower',date:'May 4 11:00 AM',km:'5.2 km',type:'Standard',fare:310},
+  ],
+  dHist:[],
+  dEarn:0, dTrips:0,
+  _rqPu:'', _rqDs:'', _rqFare:0,
+};
+
+/* ── HELPERS ────────────────────────────────────────────────── */
+function q(id){return document.getElementById(id)}
+function G(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('act'));
+  q(id).classList.add('act');
+}
+function toast(msg){
+  const box=q('tb');
+  const el=document.createElement('div');
+  el.className='ti';el.textContent=msg;
+  box.appendChild(el);
+  setTimeout(()=>el.remove(),2800);
+}
+function clrAll(){
+  clearTimeout(S.T1);clearTimeout(S.T2);
+  clearTimeout(S.T3);clearInterval(S.T4);
+}
+function calcFare(v,km){
+  const r=VEH[v];
+  const mins=Math.round(km*2.8);
+  const dc=Math.round(r.pkm*km);
+  const tc=Math.round(r.pmin*mins);
+  return{base:r.base,dc,tc,total:r.base+dc+tc,mins};
+}
+function initials(n){return n.trim().split(' ').map(w=>w[0]?.toUpperCase()||'').join('').slice(0,2)||'U'}
+
+/* ── AUTH ───────────────────────────────────────────────────── */
+function aTab(t){
+  const isL=t==='l';
+  q('tl').classList.toggle('on',isL);
+  q('ts').classList.toggle('on',!isL);
+  q('fl').style.display=isL?'block':'none';
+  q('fs').style.display=isL?'none':'block';
+}
+function setR(r){S.lRole=r;q('lr1').classList.toggle('on',r==='r');q('lr2').classList.toggle('on',r==='d')}
+function setSR(r){S.sRole=r;q('sr1').classList.toggle('on',r==='r');q('sr2').classList.toggle('on',r==='d')}
+
+function doLogin(){
+  const em=q('le').value.trim();
+  const pw=q('lp').value.trim();
+  if(!em||!em.includes('@')){toast('⚠️ Enter a valid email');return}
+  if(!pw){toast('⚠️ Enter your password');return}
+  const nm=em.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  begin({name:nm,email:em,ini:initials(nm)},S.lRole);
+}
+function doSignup(){
+  const nm=q('sn').value.trim();
+  const em=q('se').value.trim();
+  const ph=q('sp').value.trim();
+  const pw=q('sw').value.trim();
+  if(!nm){toast('⚠️ Enter your full name');return}
+  if(!em||!em.includes('@')){toast('⚠️ Enter a valid email');return}
+  if(!ph){toast('⚠️ Enter your phone number');return}
+  if(pw.length<6){toast('⚠️ Password min 6 characters');return}
+  toast('✅ Account created! Welcome, '+nm.split(' ')[0]);
+  setTimeout(()=>begin({name:nm,email:em,ini:initials(nm)},S.sRole),700);
+}
+function begin(u,role){
+  S.user=u;
+  if(role==='r'){
+    q('rav').textContent=u.ini;q('rnm').textContent=u.name.split(' ')[0];
+    q('rpav').textContent=u.ini;q('rpnm').textContent=u.name;q('rpem').textContent=u.email;
+    renderRH();G('scr-rider');toast('👋 Welcome, '+u.name.split(' ')[0]+'!');
+  } else {
+    q('dav').textContent=u.ini;q('dnm').textContent=u.name.split(' ')[0];
+    q('dpav').textContent=u.ini;q('dpnm').textContent=u.name;q('dpem').textContent=u.email;
+    renderDH();G('scr-driver');toast('👋 Welcome Driver '+u.name.split(' ')[0]+'! You are online.');
+    S.T1=setTimeout(trigReq,2500);
+  }
+}
+function logout(){
+  clrAll();hideSheet();resetR();resetD();
+  S.rState='idle';S.dState='idle';S.dest=null;S.destKm=0;
+  S.dOnline=true;
+  G('scr-auth');toast('👋 Signed out');
+}
+
+/* ── LOC PICKER ─────────────────────────────────────────────── */
+let pMode='dst';
+function openPicker(m){
+  pMode=m;
+  q('lptitle').textContent=m==='pu'?'📍 Set Pickup':'📍 Set Destination';
+  q('lsrch').value='';
+  renderL(LOCS);
+  q('locpicker').classList.add('show');
+  setTimeout(()=>q('lsrch').focus(),380);
+}
+function closePicker(){q('locpicker').classList.remove('show')}
+function filterL(v){
+  const r=v?LOCS.filter(l=>l.name.toLowerCase().includes(v.toLowerCase())||l.area.toLowerCase().includes(v.toLowerCase())):LOCS;
+  renderL(r);
+}
+function renderL(list){
+  q('llist').innerHTML=list.map(l=>
+    `<div class="litem" onclick="pickL('${l.name}','${l.area}',${l.km})">
+       <div class="lic">${l.icon}</div>
+       <div><div class="lname">${l.name}</div><div class="larea">${l.area}</div></div>
+       <div class="ldist">${l.km} km</div>
+     </div>`
+  ).join('');
+}
+function pickL(name,area,km){
+  closePicker();
+  if(pMode==='pu'){
+    S.pickup=name+', Sargodha';
+    q('vpickup').textContent=S.pickup;
+    q('vpickup').classList.remove('ph');
+  } else {
+    S.dest=name+', Sargodha';S.destKm=km;
+    q('vdest').textContent=S.dest;
+    q('vdest').classList.remove('ph');
+    q('dstchg').style.display='inline';
+    q('dpin').style.display='flex';
+    q('dpinlbl').textContent=name.substring(0,12);
+    q('heta').textContent='~'+Math.round(km*2.8)+' min drive';
+    q('secV').style.display='block';
+    q('secN').style.display='none';
+    updFares();
+  }
+}
+function qDest(i){const l=LOCS[i];pickL(l.name,l.area,l.km)}
+
+/* ── VEHICLES & FARE ────────────────────────────────────────── */
+function pickV(v){
+  S.veh=v;
+  ['eco','std','prm'].forEach(x=>q('v'+x).classList.toggle('on',x===v));
+  updFares();
+}
+function updFares(){
+  const km=S.destKm;
+  ['eco','std','prm'].forEach(v=>{const f=calcFare(v,km);q('p'+v).textContent='Rs '+f.total});
+  const f=calcFare(S.veh,km);S.fare=f.total;
+  q('fbbase').textContent='Rs '+f.base;
+  q('fbdlbl').textContent='Distance ('+km.toFixed(1)+' km)';
+  q('fbdist').textContent='Rs '+f.dc;
+  q('fbtlbl').textContent='Time (~'+f.mins+' min)';
+  q('fbtime').textContent='Rs '+f.tc;
+  q('fbtot').textContent='Rs '+f.total;
+}
+
+/* ── RIDE REQUEST ───────────────────────────────────────────── */
+function reqRide(){
+  if(!S.dest){toast('⚠️ Select a destination first');return}
+  S.rState='searching';
+  q('sov').classList.add('show');
+  q('sring').style.display='block';
+  q('sovt').textContent='Finding your driver';
+  q('sovs').textContent='Searching nearby drivers in Sargodha...';
+  S.T1=setTimeout(()=>{
+    q('sring').style.display='none';
+    q('sovt').textContent='🎉 Driver Found!';
+    q('sovs').textContent='Muhammad Farhan is on his way!';
+    S.T2=setTimeout(()=>{q('sov').classList.remove('show');showActive()},1600);
+  },3200);
+}
+function cancelReq(){
+  clrAll();q('sov').classList.remove('show');S.rState='idle';toast('🚫 Ride cancelled');
+}
+function showActive(){
+  S.rState='active';
+  const f=calcFare(S.veh,S.destKm);
+  q('afar').textContent=f.total;
+  q('afrom').textContent=S.pickup||'University Road';
+  q('ato').textContent=S.dest||'Satellite Town';
+  q('adpin').textContent=(S.dest||'Dest').replace(', Sargodha','').substring(0,14);
+  q('rsh').style.display='none';
+  q('rsa').style.display='flex';
+  const stages=[
+    {p:38,t:'Driver is on the way',s:'Arriving in ~4 min',e:'4 min away',b:'En Route'},
+    {p:65,t:'Driver has arrived!',s:'Your driver is waiting',e:'Driver here!',b:'Arrived'},
+    {p:88,t:'Trip in progress',s:'Heading to destination',e:'On the way',b:'In Ride'},
+  ];
+  let i=0;
+  function next(){
+    if(i<stages.length){
+      const st=stages[i++];
+      q('aprog').style.width=st.p+'%';
+      q('ast').textContent=st.t;q('ass').textContent=st.s;
+      q('aeta').textContent=st.e;q('ab').textContent=st.b;
+      S.T3=setTimeout(next,5000);
+    }
+  }
+  S.T3=setTimeout(next,4000);
+}
+function completeRide(){
+  clrAll();S.rState='complete';
+  const f=calcFare(S.veh,S.destKm);
+  S.rHist.unshift({icon:VEH[S.veh].icon,from:(S.pickup||'University Road').replace(', Sargodha',''),to:(S.dest||'Satellite Town').replace(', Sargodha',''),date:'Just now',km:S.destKm.toFixed(1)+' km',type:VEH[S.veh].name,fare:f.total});
+  S.dest=null;S.destKm=0;
+  q('vdest').textContent='Where are you going?';q('vdest').classList.add('ph');
+  q('dstchg').style.display='none';q('dpin').style.display='none';
+  q('heta').textContent='Ready to ride';
+  q('secV').style.display='none';q('secN').style.display='block';
+  q('rsa').style.display='none';q('rsh').style.display='flex';
+  q('ratov').classList.add('show');setStar(4);
+}
+function setStar(n){
+  S.star=n;
+  document.querySelectorAll('.sbtn').forEach((b,i)=>b.classList.toggle('off',i>=n));
+}
+function submitRat(){q('ratov').classList.remove('show');renderRH();toast('⭐ Thanks for rating '+S.star+'/5!')}
+
+/* ── RIDER TABS ─────────────────────────────────────────────── */
+function rTab(t,el){
+  document.querySelectorAll('#rnav .ni').forEach(n=>n.classList.remove('on'));
+  el.classList.add('on');
+  ['rsh','rsa','rshist','rsprof'].forEach(id=>{const e=q(id);if(e)e.style.display='none'});
+  if(t==='h'){if(S.rState==='active')q('rsa').style.display='flex';else q('rsh').style.display='flex';}
+  else if(t==='hi'){renderRH();q('rshist').style.display='flex';}
+  else if(t==='p'){q('rsprof').style.display='flex';}
+}
+function resetR(){
+  q('rsa').style.display='none';q('rshist').style.display='none';q('rsprof').style.display='none';
+  q('rsh').style.display='flex';
+  q('sov').classList.remove('show');q('ratov').classList.remove('show');
+}
+function renderRH(){
+  q('rhistl').innerHTML=S.rHist.map(r=>`<div class="hcard"><div class="hico">${r.icon}</div><div class="hinfo"><h4>${r.from} → ${r.to}</h4><p>${r.date} · ${r.km} · ${r.type}</p></div><div class="hfare">Rs ${r.fare.toLocaleString()}</div></div>`).join('');
+}
+
+/* ── DRIVER ─────────────────────────────────────────────────── */
+function toggleOnline(){
+  S.dOnline=!S.dOnline;const on=S.dOnline;
+  q('ddot').className='sdot '+(on?'on':'off');
+  q('dlbl').textContent=on?'Online · Sargodha':'Offline';
+  q('dtog').className='togbtn '+(on?'on':'off');
+  q('dtog').textContent=on?'Go Offline':'Go Online';
+  q('dmeta').textContent=on?'Waiting for rides...':'You are offline';
+  if(on){toast('✅ You are online');S.T1=setTimeout(trigReq,2000);}
+  else{toast('⏸ You are offline');hideSheet();clrAll();}
+}
+function trigReq(){
+  if(!S.dOnline||S.dState!=='idle')return;
+  const pick=LOCS[Math.floor(Math.random()*8)];
+  const dest=LOCS[Math.floor(Math.random()*LOCS.length)];
+  const vid=['eco','std','prm'][Math.floor(Math.random()*3)];
+  const f=calcFare(vid,dest.km);
+  S._rqPu=pick.name+', Sargodha';S._rqDs=dest.name+', Sargodha';S._rqFare=f.total;
+  q('rqpu').textContent=pick.name;
+  q('rqds').textContent=dest.name;
+  q('rqdl').textContent=dest.km+' km · ~'+Math.round(dest.km*2.8)+' min';
+  q('rqvl').textContent=VEH[vid].name+' · '+dest.km+' km';
+  q('rqfr').textContent=f.total;
+  q('rqdist').textContent=(Math.random()*2+0.3).toFixed(1)+' km';
+  S.dState='incoming';
+  q('rqsheet').classList.add('show');
+  q('dmeta').textContent='🔔 New ride request!';
+  let t=15;q('rqtmr').textContent=t;
+  S.T4=setInterval(()=>{
+    t--;q('rqtmr').textContent=t;
+    if(t<=0){clearInterval(S.T4);hideSheet();toast('⏰ Request expired');q('dmeta').textContent='Waiting for rides...';S.T1=setTimeout(trigReq,5000);}
+  },1000);
+}
+function hideSheet(){clearInterval(S.T4);q('rqsheet').classList.remove('show');S.dState='idle'}
+function acceptRide(){
+  clearInterval(S.T4);hideSheet();S.dState='active';
+  q('dtfrom').textContent=S._rqPu||'University Road, Sargodha';
+  q('dtto').textContent=S._rqDs||'Satellite Town, Sargodha';
+  q('dtfar').textContent=S._rqFare||'--';
+  q('dsh').style.display='none';q('dsa').style.display='flex';
+  q('dmeta').textContent='En route to pickup';
+  toast('✅ Accepted! Head to pickup');
+  let p=28;
+  function nx(){p=Math.min(p+22,90);q('dprog').style.width=p+'%';if(p===50){q('dts').textContent='Rider picked up';q('dtsub').textContent='Heading to destination';q('daeta').textContent='In progress';}if(p<90)S.T3=setTimeout(nx,5000);}
+  S.T3=setTimeout(nx,5000);
+}
+function declineRide(){
+  clearInterval(S.T4);hideSheet();q('dmeta').textContent='Waiting for rides...';
+  toast('❌ Ride declined');S.T1=setTimeout(trigReq,5000);
+}
+function completeTrip(){
+  clrAll();S.dState='idle';
+  const fare=S._rqFare||0;
+  S.dEarn+=fare;S.dTrips++;
+  q('dearn').textContent=S.dEarn.toLocaleString();
+  q('dtrips').textContent=S.dTrips;
+  q('dpt').textContent=S.dTrips;
+  q('dpe').textContent='Rs '+S.dEarn.toLocaleString();
+  S.dHist.unshift({icon:'🚗',from:(S._rqPu||'University Road').replace(', Sargodha',''),to:(S._rqDs||'Satellite Town').replace(', Sargodha',''),date:'Just now',fare});
+  renderDH();
+  q('dsa').style.display='none';q('dsh').style.display='flex';
+  q('dmeta').textContent='Waiting for rides...';
+  q('dts').textContent='Heading to pickup';q('dtsub').textContent='-- · -- min';
+  q('daeta').textContent='-- min to pickup';q('dprog').style.width='25%';
+  toast('🎉 Trip done! Rs '+fare+' earned');
+  S.T1=setTimeout(trigReq,3000);
+}
+function dTab(t,el){
+  document.querySelectorAll('#dnav .ni').forEach(n=>n.classList.remove('on'));
+  el.classList.add('on');
+  q('dsh').style.display='none';q('dsa').style.display='none';q('dsp').style.display='none';
+  if(t==='h'){if(S.dState==='active')q('dsa').style.display='flex';else q('dsh').style.display='flex';}
+  else{q('dsp').style.display='flex';}
+}
+function resetD(){
+  S.dState='idle';
+  q('dsa').style.display='none';q('dsp').style.display='none';q('dsh').style.display='flex';
+}
+function renderDH(){
+  q('dhistl').innerHTML=S.dHist.slice(0,6).map(r=>`<div class="hcard"><div class="hico">${r.icon}</div><div class="hinfo"><h4>${r.from} → ${r.to}</h4><p>${r.date}</p></div><div class="hfare">Rs ${r.fare.toLocaleString()}</div></div>`).join('')||'<div style="text-align:center;padding:22px;color:var(--mu2)">No trips yet. Accept a ride to start!</div>';
+}
+
+/* ── INIT ───────────────────────────────────────────────────── */
+renderL(LOCS);renderRH();renderDH();
+</script>
+</body>
+</html>
